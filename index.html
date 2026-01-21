@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Location Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+        .data { margin-top: 20px; padding: 10px; border: 1px solid #ccc; background-color: #f9f9f9; }
+        .data strong { display: block; margin-bottom: 5px; color: #333; }
+        #mapLink { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+        #mapLink:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <h1>🌎 Mobile Location Tracker</h1>
+    <p>Tap the button to get the device's current location.</p>
+    <button onclick="getLocation()">Get My Location</button>
+
+    <div class="data">
+        <p><strong>Status:</strong> <span id="status">Waiting for user request...</span></p>
+        <p><strong>Latitude:</strong> <span id="latitude">N/A</span></p>
+        <p><strong>Longitude:</strong> <span id="longitude">N/A</span></p>
+    </div>
+
+    <a id="mapLink" href="#" target="_blank" style="display: none;">View on Google Maps</a>
+
+    <script>
+        function getLocation() {
+            const status = document.getElementById('status');
+            const latitude = document.getElementById('latitude');
+            const longitude = document.getElementById('longitude');
+            const mapLink = document.getElementById('mapLink');
+
+            status.textContent = 'Locating...';
+            mapLink.style.display = 'none';
+
+            // Check if the browser supports Geolocation
+            if (!navigator.geolocation) {
+                status.textContent = 'Geolocation is not supported by this browser.';
+                return;
+            }
+
+            // Request the current position
+            navigator.geolocation.getCurrentPosition(success, error, {
+                enableHighAccuracy: true, // Use GPS/Wi-Fi/Cell for better accuracy
+                timeout: 5000,           // Wait a maximum of 5 seconds
+                maximumAge: 0            // Don't use a cached position
+            });
+
+            // Success callback: position data is available
+            function success(position) {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+
+                status.textContent = 'Location Found!';
+                latitude.textContent = lat;
+                longitude.textContent = lon;
+
+                // Create a Google Maps link
+                mapLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+                mapLink.style.display = 'inline-block';
+            }
+
+            // Error callback: something went wrong (e.g., user denied permission)
+            function error() {
+                status.textContent = 'Unable to retrieve your location. Check permissions.';
+                latitude.textContent = 'N/A';
+                longitude.textContent = 'N/A';
+                mapLink.style.display = 'none';
+            }
+        }
+    </script>
+    
+</body>
+</html>
